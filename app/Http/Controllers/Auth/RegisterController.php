@@ -18,6 +18,6 @@ class RegisterController extends Controller
     {
         //dd($request->validated());
         User::create($request->validated());
-        to_route('home');
+        return to_route('home');
     }
 }
