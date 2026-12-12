@@ -19,7 +19,7 @@ class LoginController extends Controller
       $attemped  = Auth::attempt($credentilas, $remember);
       if($attemped){
          $request->session()->regenerate();
-         return redirect()->intended('/');
+         return redirect()->intended(route('dashboard'));
       }else{
       return back()->withErrors([
          'email' => 'The provided credentials do not match our records.',
