@@ -15,9 +15,18 @@ Users can create projects, add tasks to them, and track status, priority, and du
 
 ## Project Status
 
-**Phase 0 – Setup (done):** project created, database connected, repository initialized.
+**Phase 0 – Setup (done):** project created, database connected, repository initialized, documentation started.
 
-Next: Phase 1 – authentication, shared layout, and dashboard.
+**Phase 1 – Foundation (in progress):**
+
+- Done: registration, login (with "remember me"), logout, protected dashboard page.
+- Next: shared layout, flash messages, account settings, password change, authentication tests.
+
+Later phases: projects (2), tasks (3), search and filtering (4), collaboration (5), advanced features (6), quality (7), deployment (8).
+
+## Documentation
+
+- [`docs/decisions.md`](docs/decisions.md): architecture decisions, the pre-deployment checklist and known gaps.
 
 ## Prerequisites
 
