@@ -88,6 +88,22 @@ Each entry follows the same structure: **Decision, Reason, Alternatives / Trade-
 - **Risk:** Weak passwords reach the main branch and could reach production if forgotten.
 - **Required before deployment:** restore at least `min:8`, or adopt `Password::min(8)` with additional rules, and record that decision here. See the Pre-deployment checklist.
 
+## 12. Shared layout and Blade components
+
+- **Status:** Accepted
+- **Decision:** Pages are built with anonymous Blade components. `<x-layouts.app title="...">` holds the HTML shell, the navigation, the flash message area and the page content (`$slot`); `<x-form-errors />` renders validation errors. The framework welcome page was removed; the home page is `home.blade.php`, served by `Route::view`.
+- **Reason:** The shell and navigation live in one file, so every page changes together and nothing is copy-pasted. The default welcome page did not use the layout and carried promotional content unrelated to the project.
+- **Flash messages:** Controllers redirect with `->with('status', '...')`. The layout shows `session('status')` once; the value is removed from the session after the next request.
+- **Alternative:** `@extends` / `@section` template inheritance, still supported by Blade.
+- **Trade-off:** A single message type (`status`). A separate error style can be added when needed.
+
+## 13. Registration does not log the user in
+
+- **Status:** Accepted, to be reviewed
+- **Decision:** After registration the user is redirected to the login page with a status message instead of being logged in automatically.
+- **Reason:** Emails are not verified yet (`email_verified_at` is always empty). Logging in immediately would give access to anyone who registers with an address they do not own. Automatic login would also require a decision about the "remember me" cookie.
+- **Alternative:** `Auth::login($user)` right after creation. Revisit when email verification is implemented.
+
 ---
 
 ## Pre-deployment checklist

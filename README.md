@@ -19,8 +19,8 @@ Users can create projects, add tasks to them, and track status, priority, and du
 
 **Phase 1 – Foundation (in progress):**
 
-- Done: registration, login (with "remember me"), logout, protected dashboard page.
-- Next: shared layout, flash messages, account settings, password change, authentication tests.
+- Done: registration, login (with "remember me"), logout, protected dashboard page, shared layout, flash messages.
+- Next: account settings, password change, authentication tests.
 
 Later phases: projects (2), tasks (3), search and filtering (4), collaboration (5), advanced features (6), quality (7), deployment (8).
 
