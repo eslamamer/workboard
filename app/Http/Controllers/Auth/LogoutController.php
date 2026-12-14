@@ -12,6 +12,6 @@ class LogoutController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return to_route('home');
+        return to_route('home')->with('status', 'You have been logged out.');
     }
 }

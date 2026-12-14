@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
-
 class RegisterController extends Controller
 {
     public function create()
@@ -16,8 +14,7 @@ class RegisterController extends Controller
 
     public function store(RegisterRequest $request)
     {
-        //dd($request->validated());
         User::create($request->validated());
-        return to_route('home');
+        return to_route('login')->with('status', 'Account created. Please log in.');
     }
 }

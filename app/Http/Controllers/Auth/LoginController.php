@@ -14,9 +14,9 @@ class LoginController extends Controller
     }
    public function store(LoginRequest $request)
    {
-      $credentilas = $request->safe()->only(['email', 'password']);
-      $remember     = $request->boolean('remember');
-      $attemped  = Auth::attempt($credentilas, $remember);
+      $credintiles = $request->safe()->only(['email', 'password']);
+      $remember    = $request->boolean('remember');
+      $attemped    = Auth::attempt($credintiles, $remember);
       if($attemped){
          $request->session()->regenerate();
          return redirect()->intended(route('dashboard'));
