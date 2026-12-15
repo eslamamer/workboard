@@ -1,4 +1,4 @@
-@props(['title' => 'WorkBoard'])
+@props(['title' => config('app.name')])
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +16,9 @@
             </a>
             @auth
                 {{auth()->user()->name}}
+                <a href="{{ route('account.edit') }}">
+                    account
+                </a>
                 <a href="{{ route('dashboard') }}">
                     Dashboard
                 </a>

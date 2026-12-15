@@ -3,7 +3,7 @@
     <p>
         our Essential Home Page in workboard
         project which manage projects and orders
-        taskes for registerd projects to thair
-        own registerd users
+        tasks for registerd projects to thir
+        own registed users
     </p>
 </x-layouts.app>
