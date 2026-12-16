@@ -19,6 +19,9 @@
                 <a href="{{ route('account.edit') }}">
                     account
                 </a>
+                <a href="{{route('account.password.edit')}}">
+                    Change Password
+                </a>
                 <a href="{{ route('dashboard') }}">
                     Dashboard
                 </a>
