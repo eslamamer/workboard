@@ -16,7 +16,6 @@ class PasswordController extends Controller
     {
         $request->user()->update(['password' => $request->validated('password')]);
         Auth::logoutOtherDevices($request->validated('password'));
-        dd($request->validated());
         return to_route('account.password.edit')
         ->with('status', 'password updated successfully');
     }
