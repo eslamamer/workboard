@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePasswordRequest extends FormRequest
@@ -24,8 +25,8 @@ class UpdatePasswordRequest extends FormRequest
     {
         return [
             'current_password'      => ['required','string','current_password'],
-            'password'              => ['required','string','confirmed','min:2', 'different:current_password'],
-            'password_confirmation' => ['required','string','min:2']
+            'password'              => ['required','string','confirmed',Password::defaults(), 'different:current_password'],
+            'password_confirmation' => ['required','string']
         ];
     }
 }

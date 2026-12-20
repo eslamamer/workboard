@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
@@ -25,7 +26,7 @@ class RegisterRequest extends FormRequest
         return [
             'name'      => ['required', 'string', 'max:255'],
             'email'     => ['required', 'string', 'email', 'unique:users,email'],
-            'password'  => ['required', 'string', 'confirmed', 'min:2']
+            'password'  => ['required', 'string', 'confirmed', Password::defaults()]
         ];
     }
 }
