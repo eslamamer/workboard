@@ -82,8 +82,8 @@ Each entry follows the same structure: **Decision, Reason, Alternatives / Trade-
 
 ## 11. Password minimum length in registration
 
-- **Status:** **Temporary**
-- **Decision:** `RegisterRequest` currently enforces `min:2` for the password to speed up development.
+- **Status:** Superseded by decision 15
+- **Decision:** (original) `RegisterRequest` enforced `min:2` for the password to speed up development.
 - **Reason:** Convenience while building and testing.
 - **Risk:** Weak passwords reach the main branch and could reach production if forgotten.
 - **Required before deployment:** restore at least `min:8`, or adopt `Password::min(8)` with additional rules, and record that decision here. See the Pre-deployment checklist.
@@ -104,22 +104,45 @@ Each entry follows the same structure: **Decision, Reason, Alternatives / Trade-
 - **Reason:** Emails are not verified yet (`email_verified_at` is always empty). Logging in immediately would give access to anyone who registers with an address they do not own. Automatic login would also require a decision about the "remember me" cookie.
 - **Alternative:** `Auth::login($user)` right after creation. Revisit when email verification is implemented.
 
+## 14. Account management pages
+
+- **Status:** Accepted
+- **Decision:** Profile data (name, email) and password change are separate pages and routes: `account.edit` / `account.update` handled by `AccountController`, and `account.password.edit` / `account.password.update` handled by `PasswordController`. The user being edited is always the authenticated user (`$request->user()`); the request never carries a user identifier.
+- **Reason:** Changing a password has a different security profile (it requires the current password), and a separate form keeps error messages apart. Taking the user from the session closes an insecure direct object reference: nobody can edit another account by sending its id.
+- **Convention:** Controllers use `validated()` only. A field without a rule never reaches the model.
+
+## 15. Password rules in one place
+
+- **Status:** Accepted, temporary leniency outside production
+- **Decision:** Password rules are defined once with `Password::defaults()` in `AppServiceProvider` (class `Illuminate\Validation\Rules\Password`; the `Password` facade belongs to password reset). Production requires at least 8 characters with mixed case and numbers. Other environments only require `min(2)` for faster development. `RegisterRequest` and `UpdatePasswordRequest` use the default rule. The login form checks the shape of the input only. This supersedes decision 11.
+- **Reason:** One definition means registration and password change cannot drift apart, and the lenient branch is tied to the environment instead of being edited by hand.
+- **Trade-off:** The strict rule never runs in development or in tests (`APP_ENV=testing`), so a dedicated test must force it. `uncompromised()` is deferred because it needs outbound network access.
+
+## 16. Invalidating other sessions on password change
+
+- **Status:** Accepted
+- **Decision:** Authenticated routes are grouped under the `auth` and `auth.session` middleware. After a successful password update the controller calls `Auth::logoutOtherDevices()` with the new password.
+- **Reason:** A password change should end the sessions of anyone else holding the account. `AuthenticateSession` stores a keyed digest (HMAC) of the password hash in each session and compares it on every request, so other sessions end at their next request. Calling the method after the update also keeps the current device's "remember me" cookie valid.
+- **Trade-off:** Invalidation is lazy (old session rows remain until the device makes a request) and all-or-nothing (no per-device list). Every authenticated route must live inside the group.
+
 ---
 
 ## Pre-deployment checklist
 
-- [ ] Restore the password rules in `RegisterRequest` (decision 11).
+- [ ] Confirm `APP_ENV=production` so the strict password rules of decision 15 apply, and remove the lenient non-production branch if it is no longer needed.
 - [ ] Set `APP_ENV=production` and `APP_DEBUG=false`. Debug pages expose internal details.
 - [ ] Never run factories or seeders in production. `UserFactory` gives every user the password `password`.
 - [ ] Run the whole test suite against MySQL (decision 2).
 - [ ] Review the session cookie settings for HTTPS (secure cookie), against the official documentation.
 - [ ] Review the "remember me" lifetime. In this installation the default is 576000 minutes (about 400 days).
 - [ ] Add rate limiting to the login route (see Known gaps).
+- [ ] Decide whether to encrypt sessions (`SESSION_ENCRYPT`). The password fingerprint stored in a session is a keyed digest, but session data is still readable by anyone with database access.
+- [ ] If `uncompromised()` is adopted, check its behaviour when the Pwned Passwords service is unreachable, and keep network calls out of tests.
 - [ ] Use a strong database password and never commit `.env`.
 
 ## Known gaps (planned)
 
 - Login rate limiting (throttling failed attempts).
 - Password reset and email verification (the `email_verified_at` column exists but is unused).
-- Account settings page and password change.
+- Changing the email address should reset `email_verified_at` once email verification exists.
 - Feature tests for registration, login, logout and route protection.
